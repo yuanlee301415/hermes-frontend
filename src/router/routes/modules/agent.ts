@@ -62,7 +62,7 @@ const PROXY_ROUTE: AppRouteRecordRaw = {
     {
       path: 'mcp',
       name: PROXY_ROUTE_NAME + '.MCP',
-      component: () => import('@/views/agent/McpView.vue'),
+      component: () => import('@/views/agent/mcp/index.vue'),
       meta: {
         title: 'MCP',
         localIcon: 'menu-mcp',

@@ -170,35 +170,35 @@ async function handleCopyCommand(plugin: PluginInfo) {
           <!--统计-卡片-->
           <n-grid :x-gap="12" :cols="5">
             <n-gi>
-              <n-card title="总数" style="--n-padding-top: 10px; --n-padding-right: 10px; --n-padding-bottom: 10px; --n-padding-left: 10px;--n-title-font-size: 13px;">
+              <n-card title="总数" style="--n-padding-top: 10px; --n-padding-right: 10px; --n-padding-bottom: 10px; --n-padding-left: 10px;--n-title-font-size: 12px;--n-title-font-weight: 300">
                 <n-h3 style="margin: 0;">
                   <n-text>{{ summary.total }}</n-text>
                 </n-h3>
               </n-card>
             </n-gi>
             <n-gi>
-              <n-card title="已启用/自动" style="--n-padding-top: 10px; --n-padding-right: 10px; --n-padding-bottom: 10px; --n-padding-left: 10px;--n-title-font-size: 13px;">
+              <n-card title="已启用/自动" style="--n-padding-top: 10px; --n-padding-right: 10px; --n-padding-bottom: 10px; --n-padding-left: 10px;--n-title-font-size: 12px;--n-title-font-weight: 300">
                 <n-h3 style="margin: 0;">
                   <n-text type="success">{{ summary.active }}</n-text>
                 </n-h3>
               </n-card>
             </n-gi>
             <n-gi>
-              <n-card title="未启用" style="--n-padding-top: 10px; --n-padding-right: 10px; --n-padding-bottom: 10px; --n-padding-left: 10px;--n-title-font-size: 13px;">
+              <n-card title="未启用" style="--n-padding-top: 10px; --n-padding-right: 10px; --n-padding-bottom: 10px; --n-padding-left: 10px;--n-title-font-size: 12px;--n-title-font-weight: 300">
                 <n-h3 style="margin: 0;">
                   <n-text type="warning">{{ summary.inactive }}</n-text>
                 </n-h3>
               </n-card>
             </n-gi>
             <n-gi>
-              <n-card title="已禁用" style="--n-padding-top: 10px; --n-padding-right: 10px; --n-padding-bottom: 10px; --n-padding-left: 10px;--n-title-font-size: 13px;">
+              <n-card title="已禁用" style="--n-padding-top: 10px; --n-padding-right: 10px; --n-padding-bottom: 10px; --n-padding-left: 10px;--n-title-font-size: 12px;--n-title-font-weight: 300">
                 <n-h3 style="margin: 0;">
                   <n-text type="error">{{ summary.disabled }}</n-text>
                 </n-h3>
               </n-card>
             </n-gi>
             <n-gi>
-              <n-card title="PROVIDER 管理" style="--n-padding-top: 10px; --n-padding-right: 10px; --n-padding-bottom: 10px; --n-padding-left: 10px;--n-title-font-size: 13px;">
+              <n-card title="PROVIDER 管理" style="--n-padding-top: 10px; --n-padding-right: 10px; --n-padding-bottom: 10px; --n-padding-left: 10px;--n-title-font-size: 12px;--n-title-font-weight: 300">
                 <n-h3 style="margin: 0;">
                   <n-text>{{ summary.providerManaged }}</n-text>
                 </n-h3>
