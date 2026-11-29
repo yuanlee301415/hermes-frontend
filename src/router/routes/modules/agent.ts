@@ -71,7 +71,7 @@ const PROXY_ROUTE: AppRouteRecordRaw = {
     {
       path: 'memory',
       name: PROXY_ROUTE_NAME + '.Memory',
-      component: () => import('@/views/agent/MemoryView.vue'),
+      component: () => import('@/views/agent/memory/index.vue'),
       meta: {
         title: '记忆',
         localIcon: 'menu-memory',
