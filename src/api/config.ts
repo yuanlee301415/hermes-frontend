@@ -45,6 +45,32 @@ export interface WeixinQrStatus {
   base_url?: string
 }
 
+// 辅助模型任务
+export interface AuxiliaryModelTask {
+  key: string
+  label: string
+  default_timeout?: number
+  default_download_timeout?: number
+}
+
+// 辅助模型设置
+export interface AuxiliaryModelSettings {
+  provider?: string
+  model?: string
+  base_url?: string
+  api_key?: string
+  timeout?: number
+  download_timeout?: number
+  extra_body?: Record<string, any>
+}
+
+// 辅助模型配置
+export type AuxiliaryModelsConfig = Record<string, AuxiliaryModelSettings>
+
+export interface AuxiliaryModelsResponse {
+  tasks: AuxiliaryModelTask[]
+  auxiliary: AuxiliaryModelsConfig
+}
 
 // 获取配置
 export async function getConfigApi(sections?: string[]): Promise<AppConfig> {
@@ -89,4 +115,9 @@ export async function saveWeixinCredentialsApi(data: {
     method: 'POST',
     body: JSON.stringify(data),
   })
+}
+
+// 获取辅助模型
+export async function getAuxiliaryModelsApi(): Promise<AuxiliaryModelsResponse> {
+  return request<AuxiliaryModelsResponse>('api/hermes/config/auxiliary-models')
 }

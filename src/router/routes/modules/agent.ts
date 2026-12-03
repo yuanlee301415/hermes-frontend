@@ -80,7 +80,7 @@ const PROXY_ROUTE: AppRouteRecordRaw = {
     {
       path: 'models',
       name: PROXY_ROUTE_NAME + '.Models',
-      component: () => import('@/views/agent/ModelsView.vue'),
+      component: () => import('@/views/agent/models/index.vue'),
       meta: {
         title: '模型',
         localIcon: 'menu-models',

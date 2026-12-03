@@ -1,10 +1,11 @@
 /*
  * App store
  * */
+import type { AvailableModelsResponse, AvailableModelGroup, ProfileAvailableModels, ModelVisibility, ModelVisibilityRule } from '@/api/system.ts'
 import { defineStore } from 'pinia'
 import { hasApiKey } from '@/api/client.ts'
 import { ACTIVE_PROFILE_NAME_KEY, SIDEBAR_COLLAPSED_KEY } from '@/constants/storage-keys.ts'
-import { fetchAvailableModels, type AvailableModelsResponse, type AvailableModelGroup, type ProfileAvailableModels, type ModelVisibility } from '@/api/system.ts'
+import { fetchAvailableModels } from '@/api/system.ts'
 
 const MODELS_CACHE_TTL_MS = 30000
 
@@ -76,7 +77,7 @@ export const useAppStore = defineStore('appStore', () => {
       selectedProvider.value = defaultProvider
       customModels.value = {
         ...customModels.value,
-        [defaultProvider]: Array.from(new Set([...(customModels.value[defaultProvider] || []), defaultModel])),
+        [defaultProvider]: Array.from(new Set([...(customModels.value[defaultProvider] || []), defaultModel]))
       }
     } else if (fallbackGroup) {
       selectedModel.value = fallbackGroup.models[0]
@@ -125,6 +126,16 @@ export const useAppStore = defineStore('appStore', () => {
     return getModelAlias(modelId, provider) || modelId
   }
 
+  // 获取模型可见性
+  function getProviderVisibility(provider: string): ModelVisibilityRule {
+    return modelVisibility.value[provider] || { mode: 'all', models: [] }
+  }
+
+  // 重新加载模型
+  async function reloadModels() {
+    return loadModels(true)
+  }
+
   return {
     sidebarCollapsed,
     modelGroups,
@@ -136,6 +147,9 @@ export const useAppStore = defineStore('appStore', () => {
     toggleSidebarCollapsed,
     waitForModelsForRun,
     displayModelName,
-    loadModels
+    loadModels,
+    getProviderVisibility,
+    getModelAlias,
+    reloadModels
   }
 })

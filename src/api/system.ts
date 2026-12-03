@@ -1,4 +1,8 @@
+/*
+* 系统 API
+* */
 import { type SessionApiMode } from '@/models/Session.ts'
+import { DEFAULT_PROFILE_NAME } from '@/constants/hardcoded.ts'
 import { request } from './client.ts'
 
 export interface AvailableModelGroup {
@@ -47,4 +51,22 @@ export interface AvailableModelsResponse {
 
 export async function fetchAvailableModels(): Promise<AvailableModelsResponse> {
   return request<AvailableModelsResponse>(`api/hermes/available-models`)
+}
+
+/**
+ * 获取可用模型列表
+ * Todo: 合并到 `fetchAvailableModels()`
+ * @param profile
+ */
+export async function getAvailableModelsForProfileApi(profile: string): Promise<AvailableModelsResponse> {
+  const params = new URLSearchParams()
+  params.set('profile', profile || DEFAULT_PROFILE_NAME)
+  return request<AvailableModelsResponse>(`api/hermes/available-models?${params.toString()}`)
+}
+
+// 刷新模型缓存
+export async function refreshProviderModelCacheApi(): Promise<{ success: boolean }> {
+  return request<{ success: boolean }>('api/hermes/provider-models/cache/refresh', {
+    method: 'POST',
+  })
 }
