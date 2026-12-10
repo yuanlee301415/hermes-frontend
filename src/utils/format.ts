@@ -64,3 +64,9 @@ export function formatSize(n: number): string {
   return n + 'B'
 }
 
+// 格式化费用
+export function formatCost(n: number): string {
+  if (n === 0) return '$0.00'
+  if (n < 0.01) return '<$0.01'
+  return '$' + n.toFixed(2)
+}

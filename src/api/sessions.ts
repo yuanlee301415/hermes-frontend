@@ -61,6 +61,35 @@ export interface BatchDeleteSessionTarget {
   profile?: string | null
 }
 
+// 用量
+export interface UsageStatsResponse {
+  total_input_tokens: number
+  total_output_tokens: number
+  total_cache_read_tokens: number
+  total_cache_write_tokens: number
+  total_reasoning_tokens: number
+  total_sessions: number
+  total_cost: number
+  model_usage: Array<{
+    model: string
+    input_tokens: number
+    output_tokens: number
+    cache_read_tokens: number
+    cache_write_tokens: number
+    reasoning_tokens: number
+    sessions: number
+  }>
+  daily_usage: Array<{
+    date: string
+    input_tokens: number
+    output_tokens: number
+    cache_read_tokens: number
+    cache_write_tokens: number
+    sessions: number
+    cost: number
+  }>
+}
+
 // 获取：会话列表
 export async function getSessionsApi(source?: string, limit?: number, profile?: string): Promise<SessionSummary[]> {
   const params = new URLSearchParams()
@@ -198,4 +227,14 @@ export async function deleteSessionApi(id: Session['id'], profile?: string | nul
   } catch {
     return false
   }
+}
+
+/**
+ * 获取用量
+ * @param days 最近N天
+ */
+export async function getUsageStatsApi(days = 30): Promise<UsageStatsResponse> {
+  const params = new URLSearchParams()
+  params.set('days', String(days))
+  return request<UsageStatsResponse>(`api/hermes/usage/stats?${params}`)
 }

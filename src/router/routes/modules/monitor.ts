@@ -26,7 +26,7 @@ const MONITOR_ROUTE: AppRouteRecordRaw = {
     {
       path: 'usage',
       name: MONITOR_ROUTE_NAME + '.Usage',
-      component: () => import('@/views/monitor/UsageView.vue'),
+      component: () => import('@/views/monitor/usage/index.vue'),
       meta: {
         title: '用量',
         localIcon: 'menu-usage',
