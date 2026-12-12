@@ -28,18 +28,18 @@ const usageStore = useUsageStore()
           <col width="100">
           <col width="120">
         </colgroup>
-        <n-thead>
-          <n-tr>
-            <n-td>日期</n-td>
-            <n-td>输入</n-td>
-            <n-td>输出</n-td>
-            <n-td>缓存读取</n-td>
-            <n-td>缓存写入</n-td>
-            <n-td>缓存命中率</n-td>
-            <n-td>会话</n-td>
-            <n-td>费用</n-td>
-          </n-tr>
-        </n-thead>
+        <thead>
+        <tr>
+          <th>日期</th>
+          <th>输入</th>
+          <th>输出</th>
+          <th>缓存读取</th>
+          <th>缓存写入</th>
+          <th>缓存命中率</th>
+          <th>会话</th>
+          <th>费用</th>
+        </tr>
+        </thead>
       </n-table>
 
       <div class="trend-body">
@@ -55,18 +55,18 @@ const usageStore = useUsageStore()
               <col width="100">
               <col width="120">
             </colgroup>
-            <n-tbody>
-              <n-tr v-for="d of [...usageStore.dailyUsage].reverse()" :key="d.date">
-                <n-td>{{ d.date }}</n-td>
-                <n-td>{{ formatTokens(d.input_tokens) }}</n-td>
-                <n-td>{{ formatTokens(d.output_tokens) }}</n-td>
-                <n-td>{{ formatTokens(d.cache_read_tokens) }}</n-td>
-                <n-td>{{ formatTokens(d.cache_write_tokens) }}</n-td>
-                <n-td>{{ cacheHitRate(d) }}</n-td>
-                <n-td>{{ d.sessions }}</n-td>
-                <n-td>{{ formatCost(d.cost) }}</n-td>
-              </n-tr>
-            </n-tbody>
+            <tbody>
+            <tr v-for="d of [...usageStore.dailyUsage].reverse()" :key="d.date">
+              <td>{{ d.date }}</td>
+              <td>{{ formatTokens(d.input_tokens) }}</td>
+              <td>{{ formatTokens(d.output_tokens) }}</td>
+              <td>{{ formatTokens(d.cache_read_tokens) }}</td>
+              <td>{{ formatTokens(d.cache_write_tokens) }}</td>
+              <td>{{ cacheHitRate(d) }}</td>
+              <td>{{ d.sessions }}</td>
+              <td>{{ formatCost(d.cost) }}</td>
+            </tr>
+            </tbody>
           </n-table>
         </n-scrollbar>
       </div>

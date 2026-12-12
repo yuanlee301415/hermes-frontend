@@ -35,7 +35,7 @@ const MONITOR_ROUTE: AppRouteRecordRaw = {
     {
       path: 'performance',
       name: MONITOR_ROUTE_NAME + '.Performance',
-      component: () => import('@/views/monitor/PerformanceView.vue'),
+      component: () => import('@/views/monitor/performance/index.vue'),
       meta: {
         title: '性能监控',
         localIcon: 'menu-performance',
