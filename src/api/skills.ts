@@ -37,6 +37,43 @@ export interface SkillFileEntry {
   isDir: boolean
 }
 
+export interface SkillUsageDailySkillRow {
+  skill: string
+  view_count: number
+  manage_count: number
+  total_count: number
+}
+
+export interface SkillUsageDailyRow {
+  date: string
+  view_count: number
+  manage_count: number
+  total_count: number
+  skills: SkillUsageDailySkillRow[]
+}
+
+export interface SkillUsageRow {
+  skill: string
+  view_count: number
+  manage_count: number
+  total_count: number
+  percentage: number
+  last_used_at: number | null
+}
+
+// 技能用量
+export interface SkillUsageStats {
+  period_days: number
+  summary: {
+    total_skill_loads: number
+    total_skill_edits: number
+    total_skill_actions: number
+    distinct_skills_used: number
+  }
+  by_day: SkillUsageDailyRow[]
+  top_skills: SkillUsageRow[]
+}
+
 // 获取 Skill 列表
 export async function getSkillsApi(): Promise<SkillListResponse> {
   const res = await request<SkillListResponse>(`api/hermes/skills`)
@@ -108,4 +145,10 @@ export async function toggleSkillEnabledApi(skill: SkillInfo['name'], enabled: b
     method: 'PUT',
     body: JSON.stringify({ skill, enabled }),
   })
+}
+
+// 技能用量
+export async function getSkillUsageStatsApi(days = 7): Promise<SkillUsageStats> {
+  const params = new URLSearchParams({ days: String(days) })
+  return request<SkillUsageStats>(`api/hermes/skills/usage/stats?${params}`)
 }

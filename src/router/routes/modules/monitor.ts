@@ -44,7 +44,7 @@ const MONITOR_ROUTE: AppRouteRecordRaw = {
     {
       path: 'skills-usage',
       name: MONITOR_ROUTE_NAME + '.SkillsUsage',
-      component: () => import('@/views/monitor/SkillsUsageView.vue'),
+      component: () => import('@/views/monitor/skills-usage/index.vue'),
       meta: {
         title: '技能用量',
         localIcon: 'menu-skills-usage',

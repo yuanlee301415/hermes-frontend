@@ -107,14 +107,14 @@ function setAutoRefresh(enabled: boolean) {
           <n-card class="summary-card" style="--n-title-font-size: 14px;--n-title-font-weight: 300;--n-padding-top: 12px; --n-padding-right: 14px; --n-padding-bottom: 12px; --n-padding-left: 14px;">
             <n-p>系统 CPU</n-p>
             <n-h2>{{ formatPercent(snapshot.system.cpuPercent) }}</n-h2>
-            <n-progress :percentage="snapshot.system.cpuPercent" :show-indicator="false" :height="6" :color="{ stops: ['var(--accent-primary)', 'var(--accent-primary)'] }" />
+            <n-progress :percentage="snapshot.system.cpuPercent" :show-indicator="false" :height="6" color="var(--accent-primary)" />
           </n-card>
 
           <n-card class="summary-card" style="--n-title-font-size: 14px;--n-title-font-weight: 300;--n-padding-top: 12px; --n-padding-right: 14px; --n-padding-bottom: 12px; --n-padding-left: 14px;">
             <n-p>系统内存</n-p>
             <n-h2>{{ formatPercent(snapshot.system.memoryPercent) }}</n-h2>
             <n-p>{{ formatBytes(snapshot.system.usedMemoryBytes) }} / {{ formatBytes(snapshot.system.totalMemoryBytes) }}</n-p>
-            <n-progress :percentage="snapshot.system.memoryPercent" :show-indicator="false" :height="6" :color="{ stops: ['var(--accent-primary)', 'var(--accent-primary)'] }" />
+            <n-progress :percentage="snapshot.system.memoryPercent" :show-indicator="false" :height="6" color="var(--accent-primary)" />
           </n-card>
 
           <n-card class="summary-card" style="--n-title-font-size: 14px;--n-title-font-weight: 300;--n-padding-top: 12px; --n-padding-right: 14px; --n-padding-bottom: 12px; --n-padding-left: 14px;">
