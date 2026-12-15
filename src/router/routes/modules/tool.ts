@@ -19,7 +19,7 @@ const TOOL_ROUTE: AppRouteRecordRaw = {
     {
       path: 'coding-agents',
       name: TOOL_CODING_AGENTS_ROUTE_NAME,
-      component: () => import('@/views/tool/CodingAgentsView.vue'),
+      component: () => import('@/views/tool/CodingAgents.vue'),
       meta: {
         title: '编程工具',
         localIcon: 'menu-coding-agents',
