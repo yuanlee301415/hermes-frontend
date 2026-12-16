@@ -49,6 +49,40 @@ export interface AvailableModelsResponse {
   custom_models?: CustomModels
 }
 
+// 版本预览 Tag
+export interface PreviewTag {
+  name: string
+  sha: string
+}
+
+// 版本预览 状态
+export interface PreviewStatus {
+  // 预览路径
+  preview_dir: string
+  // 仓库就绪
+  has_package: boolean
+  // 安装依赖
+  installed: boolean
+  // 运行状态
+  running: boolean
+  // PID
+  pid: number | null
+  // 当前 Tag
+  current_tag: string
+  // 预览地址
+  frontend_url: string
+  // 预览数据目录
+  webui_home: string
+  // 操作日志路径
+  action_log_path: string
+  // 开发服务日志路径
+  dev_log_path: string | null
+  // 操作日志内容
+  action_log: string
+  // 开发服务日志内容
+  dev_log: string
+}
+
 export async function fetchAvailableModels(): Promise<AvailableModelsResponse> {
   return request<AvailableModelsResponse>(`api/hermes/available-models`)
 }
@@ -67,6 +101,16 @@ export async function getAvailableModelsForProfileApi(profile: string): Promise<
 // 刷新模型缓存
 export async function refreshProviderModelCacheApi(): Promise<{ success: boolean }> {
   return request<{ success: boolean }>('api/hermes/provider-models/cache/refresh', {
-    method: 'POST',
+    method: 'POST'
   })
+}
+
+// 获取：版本预览 Tags
+export async function getPreviewTagsApi(): Promise<{ tags: PreviewTag[] }> {
+  return request<{ tags: PreviewTag[] }>('api/hermes/update/preview/tags')
+}
+
+// 获取：版本预览 状态
+export async function getPreviewStatusApi(): Promise<PreviewStatus> {
+  return request<PreviewStatus>('api/hermes/update/preview')
 }
