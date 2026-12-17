@@ -14,12 +14,7 @@
 -->
 <script lang="ts">
 import { type PerformanceRuntimeSnapshot, getPerformanceRuntimeApi } from '@/api/performance-monitor.ts'
-import { formatDuration, formatPercent, formatBytes } from '@/utils/format.ts'
-
-function formatTime(seconds?: number): string {
-  if (!seconds) return '-'
-  return new Date(seconds * 1000).toLocaleString()
-}
+import { formatDuration, formatPercent, formatBytes, formatTime } from '@/utils/format.ts'
 </script>
 
 <script setup lang="ts">
@@ -209,7 +204,7 @@ function setAutoRefresh(enabled: boolean) {
               <td>{{ formatPercent(worker.cpuPercent) }}</td>
               <td>{{ formatBytes(worker.memoryRssBytes) }}</td>
               <td>{{ worker.runningSessionCount }}</td>
-              <td>{{ formatTime(worker.lastUsedAt) }}</td>
+              <td>{{ worker.lastUsedAt ? formatTime(worker.lastUsedAt * 1000) : '-' }}</td>
               <td>
                 <n-tag v-if="worker.running" type="success">运行中</n-tag>
                 <n-tag v-else>已停止</n-tag>
