@@ -1,7 +1,11 @@
 import { defineStore } from 'pinia'
 import { Profile, ProfileAvatar } from '@/models/Profile.ts'
 import { ACTIVE_PROFILE_NAME_KEY } from '@/constants/storage-keys.ts'
-import { type HermesProfileDetail, getProfilesApi, updateProfileAvatarApi, deleteProfileAvatar, switchHermesProfile } from '@/api/profiles.ts'
+import {
+  type HermesProfileDetail,
+  getProfilesApi, updateProfileAvatarApi, deleteProfileAvatar, switchHermesProfile, getProfileDetailApi, exportProfileApi, deleteProfileApi,
+  importProfileApi, createProfileApi
+} from '@/api/profiles.ts'
 import { setItemBestEffort } from '@/utils/storage.ts'
 
 export const useProfilesStore = defineStore('profilesStore', () => {
@@ -80,6 +84,50 @@ export const useProfilesStore = defineStore('profilesStore', () => {
     }
   }
 
+  // 获取：用户配置详情
+  async function fetchProfileDetail(name: string) {
+    if (detailMap.value[name]) {
+      return detailMap.value[name]
+    }
+
+    try {
+      const detail = await getProfileDetailApi(name)
+      detailMap.value[name] = detail
+      return detail
+    } catch {
+      return null
+    }
+  }
+
+  // 导出：用户配置
+  async function exportProfile(name: string) {
+    return exportProfileApi(name)
+  }
+
+  // 删除：用户配置
+  async function deleteProfile(name: string) {
+    const ok = await deleteProfileApi(name)
+    if (ok) {
+      delete detailMap.value[name]
+      await fetchProfiles()
+    }
+    return ok
+  }
+
+  // 导入：用户配置
+  async function importProfile(file: File) {
+    const ok = await importProfileApi(file)
+    if (ok) await fetchProfiles()
+    return ok
+  }
+
+  // 创建：用户配置
+  async function createProfile(name: string, clone?: boolean) {
+    const res = await createProfileApi(name, clone)
+    if (res.success) await fetchProfiles()
+    return res
+  }
+
   return {
     profiles,
     activeProfile,
@@ -89,6 +137,11 @@ export const useProfilesStore = defineStore('profilesStore', () => {
     fetchProfiles,
     updateAvatar,
     deleteAvatar,
-    switchProfile
+    switchProfile,
+    fetchProfileDetail,
+    exportProfile,
+    deleteProfile,
+    importProfile,
+    createProfile
   }
 })

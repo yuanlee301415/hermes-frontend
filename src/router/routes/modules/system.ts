@@ -16,7 +16,7 @@ const SYSTEM_ROUTE: AppRouteRecordRaw = {
     {
       path: 'profiles',
       name: SYSTEM_ROUTE_NAME + '.Profiles',
-      component: () => import('@/views/system/ProfilesView.vue'),
+      component: () => import('@/views/system/profiles/index.vue'),
       meta: {
         title: '用户',
         localIcon: 'menu-profiles',

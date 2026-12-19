@@ -1,4 +1,7 @@
-import { request } from './client.ts'
+/*
+* Profile（用户配置） API
+* */
+import { request, getBaseUrlValue, getApiKey } from './client.ts'
 import { Profile, ProfileAvatar } from '@/models/Profile.ts'
 
 // 用户配置运行状态
@@ -42,6 +45,16 @@ export interface HermesProfileDetail {
 export interface ProfileRuntimeStatusesResponse {
   profiles: ProfileRuntimeStatus[]
   refreshing?: boolean
+}
+
+export interface CreateProfileResult {
+  success: boolean
+  /** clone=true 时被清理的独占平台凭据 KEY 名 */
+  strippedCredentials?: string[]
+  /** clone=true 时被禁用的独占平台名 */
+  disabledPlatforms?: string[]
+  /** clone=true 时在 config.yaml 中被清理的内嵌凭据字段路径 */
+  strippedConfigCredentials?: string[]
 }
 
 // 获取用户配置列表
@@ -90,7 +103,7 @@ export async function restartProfileRuntime(name: Profile['name']): Promise<Prof
   return res.status
 }
 
-// 切换前端配置
+// 切换用户配置
 export async function switchHermesProfile(name: Profile['name']): Promise<boolean> {
   try {
     await request('api/hermes/profiles/active', {
@@ -100,5 +113,84 @@ export async function switchHermesProfile(name: Profile['name']): Promise<boolea
     return true
   } catch {
     return false
+  }
+}
+
+// 获取：用户配置详情
+export async function getProfileDetailApi(name: Profile['name']): Promise<HermesProfileDetail> {
+  const res = await request<{ profile: HermesProfileDetail }>(`api/hermes/profiles/${encodeURIComponent(name)}`)
+  return res.profile
+}
+
+// 导出：用户配置
+export async function exportProfileApi(name: Profile['name']) {
+  const baseUrl = getBaseUrlValue()
+  const token = getApiKey()
+  const headers: Record<string, string> = {}
+  if (token) headers['Authorization'] = `Bearer ${token}`
+
+  const res = await fetch(`${baseUrl}api/hermes/profiles/${encodeURIComponent(name)}/export`, {
+    method: 'POST',
+    headers,
+  })
+  if (!res.ok) throw new Error()
+
+  const blob = await res.blob()
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = `hermes-profile-${name}.tar.gz`
+  a.click()
+  URL.revokeObjectURL(url)
+}
+
+// 删除：用户配置
+export async function deleteProfileApi(name: Profile['name']): Promise<boolean> {
+  try {
+    await request(`api/hermes/profiles/${encodeURIComponent(name)}`, { method: 'DELETE' })
+    return true
+  } catch {
+    return false
+  }
+}
+
+// 导入：用户配置
+export async function importProfileApi(file: File): Promise<boolean> {
+  try {
+    const baseUrl = getBaseUrlValue()
+    const token = getApiKey()
+    const headers: Record<string, string> = {}
+    if (token) headers['Authorization'] = `Bearer ${token}`
+
+    const formData = new FormData()
+    formData.append('file', file)
+
+    const res = await fetch(`${baseUrl}api/hermes/profiles/import`, {
+      method: 'POST',
+      headers,
+      body: formData,
+    })
+    return res.ok
+  } catch {
+    return false
+  }
+}
+
+// 创建：用户配置
+export async function createProfileApi(name: string, clone?: boolean): Promise<CreateProfileResult & { error?: string }> {
+  try {
+    const res = await request<Promise<CreateProfileResult & { error?: string }>>('api/hermes/profiles', {
+      method: 'POST',
+      body: JSON.stringify({ name, clone }),
+    })
+    return {
+      success: res.success,
+      strippedCredentials: res.strippedCredentials,
+      disabledPlatforms: res.disabledPlatforms,
+      strippedConfigCredentials: res.strippedConfigCredentials,
+      error: res.error,
+    }
+  } catch (err: any) {
+    return { success: false, error: err.message || 'Unknown error' }
   }
 }
