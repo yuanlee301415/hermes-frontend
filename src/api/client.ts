@@ -1,3 +1,5 @@
+import { type AuthUserRole, AuthUser } from '@/models/AuthUser.ts'
+
 const DEFAULT_BASE_URL = './'
 const API_KEY = 'hermes-api-key'
 
@@ -9,7 +11,6 @@ export function getBaseUrlValue(): string {
   return getBaseUrl()
 }
 
-
 export function setApiKey(key: string) {
   localStorage.setItem(API_KEY, key)
 }
@@ -20,6 +21,26 @@ export function getApiKey(): string {
 
 export function hasApiKey() {
   return !!getApiKey()
+}
+
+// 获取本地存储的用户角色
+export function getStoredUserRole(): AuthUserRole | null {
+  const token = getApiKey()
+  const payload = token.split('.')[1]
+  if (!payload) return null
+  try {
+    const normalized = payload.replace(/-/g, '+').replace(/_/g, '/')
+    const padded = normalized.padEnd(Math.ceil(normalized.length / 4) * 4, '=')
+    const data = JSON.parse(atob(padded)) as { role?: unknown }
+    return data.role === AuthUser.Role.SuperAdmin || data.role === AuthUser.Role.Admin ? data.role : null
+  } catch {
+    return null
+  }
+}
+
+// 是否是：超级管理员
+export function isStoredSuperAdmin(): boolean {
+  return getStoredUserRole() === AuthUser.Role.SuperAdmin
 }
 
 export async function request<T>(path: string, options: RequestInit = {}): Promise<T> {

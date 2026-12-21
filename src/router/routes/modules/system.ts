@@ -25,7 +25,7 @@ const SYSTEM_ROUTE: AppRouteRecordRaw = {
     {
       path: 'settings',
       name: SYSTEM_ROUTE_NAME + '.Settings',
-      component: () => import('@/views/system/SettingsView.vue'),
+      component: () => import('@/views/system/settings/index.vue'),
       meta: {
         title: '设置',
         localIcon: 'menu-settings',
