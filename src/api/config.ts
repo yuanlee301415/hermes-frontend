@@ -19,7 +19,23 @@ export const PlatformKeys = {
 export type PlatformKey = typeof PlatformKeys[keyof typeof PlatformKeys]
 export type PlatformConfig = Record<string, unknown>
 
+// 显示设置
+export interface DisplayConfig {
+  compact?: boolean
+  personality?: string
+  resume_display?: string
+  busy_input_mode?: string
+  bell_on_complete?: boolean
+  notify_on_complete?: boolean
+  show_reasoning?: boolean
+  streaming?: boolean
+  inline_diffs?: boolean
+  show_cost?: boolean
+  skin?: string
+}
+
 export interface AppConfig {
+  display: DisplayConfig
   [PlatformKeys.Telegram]: PlatformConfig
   [PlatformKeys.Discord]: PlatformConfig
   [PlatformKeys.Slack]: PlatformConfig
@@ -79,7 +95,7 @@ export async function getConfigApi(sections?: string[]): Promise<AppConfig> {
 }
 
 // 更新配置
-export async function updateConfigApi(section: PlatformKey, values: Record<string, any>, options?: { restart?: boolean }): Promise<void> {
+export async function updateConfigApi(section: string, values: Record<string, any>, options?: { restart?: boolean }): Promise<void> {
   await request(`api/hermes/config`, {
     method: 'PUT',
     body: JSON.stringify({ section, values, ...options })

@@ -4,12 +4,13 @@
 * */
 
 import { defineStore } from 'pinia'
-import { type PlatformConfig, type PlatformKey, getConfigApi, updateConfigApi, PlatformKeys } from '@/api/config.ts'
+import { type DisplayConfig, type PlatformConfig, type PlatformKey, getConfigApi, updateConfigApi, PlatformKeys } from '@/api/config.ts'
 
 export const useSettingsStore = defineStore('SettingsStore', () => {
   const loading = ref(false)
   const saving = ref(false)
 
+  const display = ref<DisplayConfig>({})
   const platforms = ref<PlatformConfig>({})
   const telegram = ref<PlatformConfig>({})
   const discord = ref<PlatformConfig>({})
@@ -27,6 +28,7 @@ export const useSettingsStore = defineStore('SettingsStore', () => {
     loading.value = true
     try {
       const data = await getConfigApi()
+      display.value = data.display ?? {}
       platforms.value = data.platforms ?? {}
       telegram.value = data.telegram ?? {}
       discord.value = data.discord ?? {}
@@ -45,12 +47,15 @@ export const useSettingsStore = defineStore('SettingsStore', () => {
     }
   }
 
-  // 保存配置
-  async function saveSection(section: PlatformKey, values: Record<string, any>, options?: { restart: boolean }) {
+  // 保存设置
+  async function saveSection(section: PlatformKey | 'display', values: Record<string, any>, options?: { restart: boolean }) {
     saving.value = true
     try {
       await updateConfigApi(section, values, options)
       switch (section) {
+        case 'display':
+          display.value = {...display.value, ...values}
+          break
         case PlatformKeys.Telegram:
           telegram.value = { ...telegram.value, ...values }
           break
@@ -92,7 +97,7 @@ export const useSettingsStore = defineStore('SettingsStore', () => {
   return {
     loading,
     saving,
-
+    display,
     platforms,
     telegram,
     discord,
