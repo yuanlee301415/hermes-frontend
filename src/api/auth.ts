@@ -2,7 +2,7 @@
 * 用户认证 Api
 * */
 import { request } from './client.ts'
-import { AuthUser } from '@/models/AuthUser.ts'
+import { ManagedUser } from '@/models/ManagedUser.ts'
 
 // 用户头像
 export interface UserAvatar {
@@ -19,6 +19,11 @@ export interface LockedIp {
   lockedUntil: number
 }
 
+export interface ManagedUsersResponse {
+  users: ManagedUser[]
+  profiles: string[]
+}
+
 export async function loginWithPassword(username: string, password: string): Promise<{ token: string }> {
   return request('api/auth/login', {
     method: 'POST',
@@ -27,9 +32,9 @@ export async function loginWithPassword(username: string, password: string): Pro
 }
 
 // 获取：用户认证信息
-export async function getAuthUserApi(): Promise<AuthUser> {
-  const res = await request<{ user: AuthUser }>('api/auth/me')
-  return new AuthUser(res.user)
+export async function getAuthUserApi(): Promise<ManagedUser> {
+  const res = await request<{ user: ManagedUser }>('api/auth/me')
+  return new ManagedUser(res.user)
 }
 
 // 获取：用户头像
@@ -82,4 +87,52 @@ export async function changeUsernameApi(currentPassword: string, newUsername: st
     method: 'POST',
     body: JSON.stringify({ currentPassword, newUsername })
   })
+}
+
+// 获取：用户列表
+export async function getManagedUsersApi(): Promise<ManagedUsersResponse> {
+  return request<ManagedUsersResponse>('api/auth/users')
+}
+
+// 创建用户
+export async function createManagedUserApi(input: {
+  username: string
+  password: string
+  role: ManagedUser['role']
+  status: ManagedUser['status']
+  profiles: string[]
+  defaultProfile?: string | null
+}): Promise<ManagedUsersResponse> {
+  const res = await request<{ users: ManagedUser[] }>('api/auth/users', {
+    method: 'POST',
+    body: JSON.stringify(input)
+  })
+  const current = await getManagedUsersApi()
+  return { ...current, users: res.users }
+}
+
+// 更新用户
+export async function updateManagedUserApi(id: ManagedUser['id'], input: {
+  username?: string
+  password?: string
+  role?: ManagedUser['role']
+  status?: ManagedUser['status']
+  profiles?: string[]
+  defaultProfile?: string | null
+}): Promise<ManagedUsersResponse> {
+  const res = await request<{ users: ManagedUser[] }>(`api/auth/users/${id}`, {
+    method: 'PUT',
+    body: JSON.stringify(input)
+  })
+  const current = await getManagedUsersApi()
+  return { ...current, users: res.users }
+}
+
+// 删除用户
+export async function deleteManagedUserApi(id: ManagedUser['id']): Promise<ManagedUsersResponse> {
+  const res = await request<{ users: ManagedUser[] }>(`api/auth/users/${id}`, {
+    method: 'DELETE',
+  })
+  const current = await getManagedUsersApi()
+  return { ...current, users: res.users }
 }

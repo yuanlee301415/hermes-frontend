@@ -1,4 +1,4 @@
-import { type AuthUserRole, AuthUser } from '@/models/AuthUser.ts'
+import { type ManagedUserRole, ManagedUser } from '@/models/ManagedUser.ts'
 
 const DEFAULT_BASE_URL = './'
 const API_KEY = 'hermes-api-key'
@@ -24,7 +24,7 @@ export function hasApiKey() {
 }
 
 // 获取本地存储的用户角色
-export function getStoredUserRole(): AuthUserRole | null {
+export function getStoredUserRole(): ManagedUserRole | null {
   const token = getApiKey()
   const payload = token.split('.')[1]
   if (!payload) return null
@@ -32,7 +32,7 @@ export function getStoredUserRole(): AuthUserRole | null {
     const normalized = payload.replace(/-/g, '+').replace(/_/g, '/')
     const padded = normalized.padEnd(Math.ceil(normalized.length / 4) * 4, '=')
     const data = JSON.parse(atob(padded)) as { role?: unknown }
-    return data.role === AuthUser.Role.SuperAdmin || data.role === AuthUser.Role.Admin ? data.role : null
+    return data.role === ManagedUser.RoleEnum.SuperAdmin || data.role === ManagedUser.RoleEnum.Admin ? data.role : null
   } catch {
     return null
   }
@@ -40,7 +40,7 @@ export function getStoredUserRole(): AuthUserRole | null {
 
 // 是否是：超级管理员
 export function isStoredSuperAdmin(): boolean {
-  return getStoredUserRole() === AuthUser.Role.SuperAdmin
+  return getStoredUserRole() === ManagedUser.RoleEnum.SuperAdmin
 }
 
 export async function request<T>(path: string, options: RequestInit = {}): Promise<T> {

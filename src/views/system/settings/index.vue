@@ -29,7 +29,7 @@ import { useProfilesStore } from '@/store/modules/profiles.ts'
 defineOptions({ name: 'SettingsView' })
 
 const AccountSettings = defineAsyncComponent(() => import('./modules/AccountSettings.vue'))
-const UsersSettings = defineAsyncComponent(() => import('./modules/UsersSettings.vue'))
+const UserManagementSettings = defineAsyncComponent(() => import('./modules/UserManagementSettings.vue'))
 const DisplaySettings = defineAsyncComponent(() => import('./modules/DisplaySettings.vue'))
 const AgentSettings = defineAsyncComponent(() => import('./modules/AgentSettings.vue'))
 const GatewaySettings = defineAsyncComponent(() => import('./modules/GatewaySettings.vue'))
@@ -100,7 +100,7 @@ function handleUpdateTab(tab: TabName) {
           </n-tab-pane>
 
           <n-tab-pane :name="TAB_NAMES.Users" tab="账户管理">
-            <UsersSettings />
+            <UserManagementSettings />
           </n-tab-pane>
 
           <n-tab-pane :name="TAB_NAMES.Display" tab="显示">

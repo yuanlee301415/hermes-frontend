@@ -10,35 +10,30 @@
 <script lang="ts">
 import type { FormRules, FormItemRule, UploadCustomRequestOptions, FormInst } from 'naive-ui'
 import multiavatar from '@multiavatar/multiavatar'
-import { AuthUser } from '@/models/AuthUser.ts'
+import { ManagedUser } from '@/models/ManagedUser.ts'
 import { type UserAvatar, type LockedIp, getAuthUserApi, getAuthUserAvatarApi, getLockedIpsApi, updateUserAvatarApi, resetUserAvatarApi, changePasswordApi, changeUsernameApi } from '@/api/auth.ts'
 import { formatBytes } from '@/utils/format.ts'
 import { uuid } from '@/utils/uuid.ts'
+import * as validator from '@/utils/validate.ts'
 
 const ACCEPTS = ['.PNG', '.JPG', '.JPEG', '.WebP']
 const MAX_SIZE = 500 * 1024 // 500KB
 const AVATAR_SIZE = 80
 
 // “密码”校验规则
-function validatorPassword(value: string, label: string) {
+function validatePassword(value: string, label: string) {
   if (!value) {
     return new Error(`请填写${label}`)
   }
-  if (!/^[a-zA-Z0-9]{2,20}$/.test(value)) {
-    return new Error(`${label}应该为 2~20 位大小写字母或数字`)
-  }
-  return true
+  return validator.validatePassword(value)
 }
 
 // “用户名”校验规则
-function validatorUsername(value: string, label: string) {
+function validateUsername(value: string, label: string) {
   if (!value) {
     return new Error(`请填写${label}`)
   }
-  if (!/^[a-zA-Z][a-zA-Z0-9]{1,19}$/.test(value)) {
-    return new Error(`${label}应该为 2~20 位大小写字母或数字且以大小写字母开头`)
-  }
-  return true
+  return validator.validateUsername(value)
 }
 
 </script>
@@ -47,7 +42,7 @@ function validatorUsername(value: string, label: string) {
 import ProfileAvatar from '@/components/hermes/profiles/ProfileAvatar/index.vue'
 
 // 用户名
-const username = ref<AuthUser['username'] | null>(null)
+const username = ref<ManagedUser['username'] | null>(null)
 // 头像
 const avatar = ref<UserAvatar | null>(null)
 // 头像上传中
@@ -89,7 +84,7 @@ const changePasswordRules: FormRules = {
       required: true,
       trigger: ['blur'],
       validator(_, value: string) {
-        return validatorPassword(value, '当前密码')
+        return validatePassword(value, '当前密码')
       }
     }
   ],
@@ -98,7 +93,7 @@ const changePasswordRules: FormRules = {
       required: true,
       trigger: ['blur'],
       validator(_, value: string) {
-        return validatorPassword(value, '新密码')
+        return validatePassword(value, '新密码')
       }
     }
   ],
@@ -107,7 +102,7 @@ const changePasswordRules: FormRules = {
       required: true,
       trigger: ['blur'],
       validator(_, value: string) {
-        const res = validatorPassword(value, '确认密码')
+        const res = validatePassword(value, '确认密码')
         if (res !== true) return res
         if (!validatePasswordSame(_, value)) {
           return new Error('两次密码输入不一致')
@@ -149,7 +144,7 @@ const changeUsernameRules: FormRules = {
       required: true,
       trigger: ['blur'],
       validator(_, value: string) {
-        return validatorPassword(value, '当前密码')
+        return validatePassword(value, '当前密码')
       }
     }
   ],
@@ -158,7 +153,7 @@ const changeUsernameRules: FormRules = {
       required: true,
       trigger: ['blur'],
       validator(_, value: string) {
-        return validatorUsername(value, '用户名')
+        return validateUsername(value, '用户名')
       }
     }
   ]
@@ -285,13 +280,20 @@ function handleOpenChangePasswordModal() {
 
 // 修改密码
 async function handleChangePassword() {
-  changePasswordModal.changing = true
   try {
     await passwordFormRef.value?.validate()
+  } catch (_) {
+    return false
+  }
+
+  changePasswordModal.changing = true
+
+  try {
     await changePasswordApi(changePasswordModal.form.current, changePasswordModal.form.new)
     window.$message?.success('密码修改成功')
     return true
   } catch (e) {
+    console.error(e)
     window.$message?.error('密码修改失败')
     return false
   } finally {
@@ -310,9 +312,15 @@ function handleOpenChangeUsernameModal() {
 
 // 修改用户名
 async function handleChangeUsername() {
-  changeUsernameModal.changing = true
   try {
     await usernameFormRef.value?.validate()
+  } catch (_) {
+    return false
+  }
+
+  changeUsernameModal.changing = true
+
+  try {
     await changeUsernameApi(changeUsernameModal.form.current, changeUsernameModal.form.username)
     window.$message?.success('用户名修改成功')
     return true
