@@ -21,21 +21,49 @@ export type PlatformConfig = Record<string, unknown>
 
 // 显示设置
 export interface DisplayConfig {
+  // 紧凑模式
   compact?: boolean
-  personality?: string
-  resume_display?: string
-  busy_input_mode?: string
+  // 完成提示音
   bell_on_complete?: boolean
+  // 完成弹窗通知
   notify_on_complete?: boolean
+  // 显示推理过程
   show_reasoning?: boolean
+  // 流式响应
   streaming?: boolean
+  // 内联差异
   inline_diffs?: boolean
+  // 显示费用
   show_cost?: boolean
-  skin?: string
 }
 
+// Agent 设置
+export interface AgentConfig {
+  // 最大轮次
+  max_turns?: number
+  // 网关超时
+  gateway_timeout?: number
+  // 重启排空超时
+  restart_drain_timeout?: number
+  // 工具执行策略
+  tool_use_enforcement?: string
+}
+
+// Gateway 自动启动 设置
+export interface GatewayAutoStartConfig {
+  // 是否：自动启动 gateway
+  enabled?: boolean
+  // 白名单内的 profiles
+  include?: string[]
+  // 排除的 profiles
+  exclude?: string[]
+}
+
+// 设置
 export interface AppConfig {
-  display: DisplayConfig
+  display?: DisplayConfig
+  agent?: AgentConfig
+  gatewayAutoStart?: GatewayAutoStartConfig
   [PlatformKeys.Telegram]: PlatformConfig
   [PlatformKeys.Discord]: PlatformConfig
   [PlatformKeys.Slack]: PlatformConfig

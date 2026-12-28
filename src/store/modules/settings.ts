@@ -1,16 +1,53 @@
 /*
-* 配置 Store
-* - Platform 配置
+* 设置 Store
+* - 频道设置
+* - 显示(display)设置
+* - 代理(agent)设置
 * */
 
 import { defineStore } from 'pinia'
-import { type DisplayConfig, type PlatformConfig, type PlatformKey, getConfigApi, updateConfigApi, PlatformKeys } from '@/api/config.ts'
+import { type DisplayConfig, type AgentConfig, type GatewayAutoStartConfig, type PlatformConfig, type PlatformKey, getConfigApi, updateConfigApi, PlatformKeys } from '@/api/config.ts'
+
+type SettingKey = PlatformKey | 'display' | 'agent' | 'gatewayAutoStart'
+
+function parseProfileList(value: unknown): string[] {
+  if (!Array.isArray(value)) return []
+  const seen = new Set<string>()
+  const names: string[] = []
+  for (const item of value) {
+    const name = String(item || '').trim()
+    if (!name || seen.has(name)) continue
+    seen.add(name)
+    names.push(name)
+  }
+  return names
+}
+
+// 合并：“Gateway 自动启动” 设置
+function mergeGatewayAutoStart(current: GatewayAutoStartConfig, values: Record<string, any>): GatewayAutoStartConfig {
+  const next: GatewayAutoStartConfig = { ...current }
+  if ('enabled' in values) {
+    if (typeof values.enabled === 'boolean') next.enabled = values.enabled
+    else delete next.enabled
+  }
+  if ('include' in values) {
+    if (Array.isArray(values.include)) next.include = parseProfileList(values.include)
+    else delete next.include
+  }
+  if ('exclude' in values) {
+    if (Array.isArray(values.exclude)) next.exclude = parseProfileList(values.exclude)
+    else delete next.exclude
+  }
+  return next
+}
 
 export const useSettingsStore = defineStore('SettingsStore', () => {
   const loading = ref(false)
   const saving = ref(false)
 
   const display = ref<DisplayConfig>({})
+  const agent = ref<AgentConfig>({})
+  const gatewayAutoStart = ref<GatewayAutoStartConfig>({})
   const platforms = ref<PlatformConfig>({})
   const telegram = ref<PlatformConfig>({})
   const discord = ref<PlatformConfig>({})
@@ -29,6 +66,8 @@ export const useSettingsStore = defineStore('SettingsStore', () => {
     try {
       const data = await getConfigApi()
       display.value = data.display ?? {}
+      agent.value = data.agent ?? {}
+      gatewayAutoStart.value = data.gatewayAutoStart ?? {}
       platforms.value = data.platforms ?? {}
       telegram.value = data.telegram ?? {}
       discord.value = data.discord ?? {}
@@ -48,13 +87,19 @@ export const useSettingsStore = defineStore('SettingsStore', () => {
   }
 
   // 保存设置
-  async function saveSection(section: PlatformKey | 'display', values: Record<string, any>, options?: { restart: boolean }) {
+  async function saveSection(section: SettingKey, values: Record<string, unknown>, options?: { restart: boolean }) {
     saving.value = true
     try {
       await updateConfigApi(section, values, options)
       switch (section) {
         case 'display':
-          display.value = {...display.value, ...values}
+          display.value = { ...display.value, ...values }
+          break
+        case 'agent':
+          agent.value = { ...agent.value, ...values }
+          break
+        case 'gatewayAutoStart':
+          gatewayAutoStart.value = mergeGatewayAutoStart(gatewayAutoStart.value, values)
           break
         case PlatformKeys.Telegram:
           telegram.value = { ...telegram.value, ...values }
@@ -94,10 +139,57 @@ export const useSettingsStore = defineStore('SettingsStore', () => {
     }
   }
 
+  // 乐观更新
+  function updateLocal(section: SettingKey, values: Record<string, unknown>) {
+    switch (section) {
+      case 'display':
+        display.value = { ...display.value, ...values }
+        break
+      case 'agent':
+        agent.value = { ...agent.value, ...values }
+        break
+      case 'gatewayAutoStart':
+        gatewayAutoStart.value = mergeGatewayAutoStart(gatewayAutoStart.value, values)
+        break
+      case PlatformKeys.Telegram:
+        telegram.value = { ...telegram.value, ...values }
+        break
+      case PlatformKeys.Discord:
+        discord.value = { ...discord.value, ...values }
+        break
+      case PlatformKeys.Slack:
+        slack.value = { ...slack.value, ...values }
+        break
+      case PlatformKeys.WhatsApp:
+        whatsapp.value = { ...whatsapp.value, ...values }
+        break
+      case PlatformKeys.Matrix:
+        matrix.value = { ...matrix.value, ...values }
+        break
+      case PlatformKeys.WeCom:
+        wecom.value = { ...wecom.value, ...values }
+        break
+      case PlatformKeys.Feishu:
+        feishu.value = { ...feishu.value, ...values }
+        break
+      case PlatformKeys.DingTalk:
+        dingtalk.value = { ...dingtalk.value, ...values }
+        break
+      case PlatformKeys.QQBot:
+        qqbot.value = { ...qqbot.value, ...values }
+        break
+      case PlatformKeys.Weixin:
+        weixin.value = { ...weixin.value, ...values }
+        break
+    }
+  }
+
   return {
     loading,
     saving,
     display,
+    agent,
+    gatewayAutoStart,
     platforms,
     telegram,
     discord,
@@ -111,6 +203,7 @@ export const useSettingsStore = defineStore('SettingsStore', () => {
     wecom,
 
     fetchSettings,
-    saveSection
+    saveSection,
+    updateLocal
   }
 })
