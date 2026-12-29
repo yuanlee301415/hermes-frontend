@@ -6,9 +6,10 @@
 * */
 
 import { defineStore } from 'pinia'
-import { type DisplayConfig, type AgentConfig, type GatewayAutoStartConfig, type PlatformConfig, type PlatformKey, getConfigApi, updateConfigApi, PlatformKeys } from '@/api/config.ts'
+import type { DisplayConfig, AgentConfig, GatewayAutoStartConfig, PlatformConfig, PlatformKey, MemoryConfig } from '@/api/config.ts'
+import { getConfigApi, updateConfigApi, PlatformKeys } from '@/api/config.ts'
 
-type SettingKey = PlatformKey | 'display' | 'agent' | 'gatewayAutoStart'
+type SettingKey = PlatformKey | 'display' | 'agent' | 'gatewayAutoStart' | 'memory'
 
 function parseProfileList(value: unknown): string[] {
   if (!Array.isArray(value)) return []
@@ -48,6 +49,7 @@ export const useSettingsStore = defineStore('SettingsStore', () => {
   const display = ref<DisplayConfig>({})
   const agent = ref<AgentConfig>({})
   const gatewayAutoStart = ref<GatewayAutoStartConfig>({})
+  const memory = ref<MemoryConfig>({})
   const platforms = ref<PlatformConfig>({})
   const telegram = ref<PlatformConfig>({})
   const discord = ref<PlatformConfig>({})
@@ -68,6 +70,7 @@ export const useSettingsStore = defineStore('SettingsStore', () => {
       display.value = data.display ?? {}
       agent.value = data.agent ?? {}
       gatewayAutoStart.value = data.gatewayAutoStart ?? {}
+      memory.value = data.memory ?? {}
       platforms.value = data.platforms ?? {}
       telegram.value = data.telegram ?? {}
       discord.value = data.discord ?? {}
@@ -100,6 +103,9 @@ export const useSettingsStore = defineStore('SettingsStore', () => {
           break
         case 'gatewayAutoStart':
           gatewayAutoStart.value = mergeGatewayAutoStart(gatewayAutoStart.value, values)
+          break
+        case 'memory':
+          memory.value = { ...memory.value, ...values }
           break
         case PlatformKeys.Telegram:
           telegram.value = { ...telegram.value, ...values }
@@ -151,6 +157,9 @@ export const useSettingsStore = defineStore('SettingsStore', () => {
       case 'gatewayAutoStart':
         gatewayAutoStart.value = mergeGatewayAutoStart(gatewayAutoStart.value, values)
         break
+      case 'memory':
+        memory.value = { ...memory.value, ...values }
+        break
       case PlatformKeys.Telegram:
         telegram.value = { ...telegram.value, ...values }
         break
@@ -190,6 +199,7 @@ export const useSettingsStore = defineStore('SettingsStore', () => {
     display,
     agent,
     gatewayAutoStart,
+    memory,
     platforms,
     telegram,
     discord,

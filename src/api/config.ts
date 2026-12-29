@@ -59,11 +59,24 @@ export interface GatewayAutoStartConfig {
   exclude?: string[]
 }
 
+// 记忆
+export interface MemoryConfig {
+  // 启用记忆
+  memory_enabled?: boolean
+  // 用户画像
+  user_profile_enabled?: boolean
+  // 记忆字符上限
+  memory_char_limit?: number
+  // 用户画像字符上限
+  user_char_limit?: number
+}
+
 // 设置
 export interface AppConfig {
   display?: DisplayConfig
   agent?: AgentConfig
   gatewayAutoStart?: GatewayAutoStartConfig
+  memory?: MemoryConfig
   [PlatformKeys.Telegram]: PlatformConfig
   [PlatformKeys.Discord]: PlatformConfig
   [PlatformKeys.Slack]: PlatformConfig
