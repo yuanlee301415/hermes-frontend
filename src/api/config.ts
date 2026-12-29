@@ -71,12 +71,22 @@ export interface MemoryConfig {
   user_char_limit?: number
 }
 
+// 上下文压缩
+export interface CompressionConfig {
+  enabled?: boolean
+  threshold?: number
+  target_ratio?: number
+  protect_last_n?: number
+  protect_first_n?: number
+}
+
 // 设置
 export interface AppConfig {
   display?: DisplayConfig
   agent?: AgentConfig
   gatewayAutoStart?: GatewayAutoStartConfig
   memory?: MemoryConfig
+  compression?: CompressionConfig
   [PlatformKeys.Telegram]: PlatformConfig
   [PlatformKeys.Discord]: PlatformConfig
   [PlatformKeys.Slack]: PlatformConfig

@@ -19,6 +19,7 @@ const enforcementOptions = [
 
 // 保存：Agent 设置
 function debouncedSave(key: keyof AgentConfig, value: unknown, delay = 300) {
+  if (value == null) return
   settingsStore.updateLocal('agent', { [key]: value })
   if (debounceTimers[key]) clearTimeout(debounceTimers[key])
   debounceTimers[key] = setTimeout(async () => {
@@ -43,7 +44,7 @@ function debouncedSave(key: keyof AgentConfig, value: unknown, delay = 300) {
         :step="5"
         size="small"
         class="input-sm"
-        @update:value="val => val != null && debouncedSave('max_turns', val)"
+        @update:value="val => debouncedSave('max_turns', val)"
       />
     </SettingRow>
 
@@ -55,7 +56,7 @@ function debouncedSave(key: keyof AgentConfig, value: unknown, delay = 300) {
         :step="60"
         size="small"
         class="input-sm"
-        @update:value="val => val != null && debouncedSave('gateway_timeout', val)"
+        @update:value="val => debouncedSave('gateway_timeout', val)"
       />
     </SettingRow>
 
@@ -67,7 +68,7 @@ function debouncedSave(key: keyof AgentConfig, value: unknown, delay = 300) {
         :step="10"
         size="small"
         class="input-sm"
-        @update:value="val => val != null && debouncedSave('restart_drain_timeout', val)"
+        @update:value="val => debouncedSave('restart_drain_timeout', val)"
       />
     </SettingRow>
 

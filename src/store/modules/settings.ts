@@ -6,10 +6,10 @@
 * */
 
 import { defineStore } from 'pinia'
-import type { DisplayConfig, AgentConfig, GatewayAutoStartConfig, PlatformConfig, PlatformKey, MemoryConfig } from '@/api/config.ts'
+import type { DisplayConfig, AgentConfig, GatewayAutoStartConfig, PlatformConfig, PlatformKey, MemoryConfig, CompressionConfig } from '@/api/config.ts'
 import { getConfigApi, updateConfigApi, PlatformKeys } from '@/api/config.ts'
 
-type SettingKey = PlatformKey | 'display' | 'agent' | 'gatewayAutoStart' | 'memory'
+type SettingKey = PlatformKey | 'display' | 'agent' | 'gatewayAutoStart' | 'memory' | 'compression'
 
 function parseProfileList(value: unknown): string[] {
   if (!Array.isArray(value)) return []
@@ -50,6 +50,7 @@ export const useSettingsStore = defineStore('SettingsStore', () => {
   const agent = ref<AgentConfig>({})
   const gatewayAutoStart = ref<GatewayAutoStartConfig>({})
   const memory = ref<MemoryConfig>({})
+  const compression = ref<CompressionConfig>({})
   const platforms = ref<PlatformConfig>({})
   const telegram = ref<PlatformConfig>({})
   const discord = ref<PlatformConfig>({})
@@ -71,6 +72,7 @@ export const useSettingsStore = defineStore('SettingsStore', () => {
       agent.value = data.agent ?? {}
       gatewayAutoStart.value = data.gatewayAutoStart ?? {}
       memory.value = data.memory ?? {}
+      compression.value = data.compression ?? {}
       platforms.value = data.platforms ?? {}
       telegram.value = data.telegram ?? {}
       discord.value = data.discord ?? {}
@@ -106,6 +108,9 @@ export const useSettingsStore = defineStore('SettingsStore', () => {
           break
         case 'memory':
           memory.value = { ...memory.value, ...values }
+          break
+        case 'compression':
+          compression.value = { ...compression.value, ...values }
           break
         case PlatformKeys.Telegram:
           telegram.value = { ...telegram.value, ...values }
@@ -160,6 +165,9 @@ export const useSettingsStore = defineStore('SettingsStore', () => {
       case 'memory':
         memory.value = { ...memory.value, ...values }
         break
+      case 'compression':
+        compression.value = { ...compression.value, ...values }
+        break
       case PlatformKeys.Telegram:
         telegram.value = { ...telegram.value, ...values }
         break
@@ -200,6 +208,7 @@ export const useSettingsStore = defineStore('SettingsStore', () => {
     agent,
     gatewayAutoStart,
     memory,
+    compression,
     platforms,
     telegram,
     discord,
