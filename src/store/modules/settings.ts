@@ -5,11 +5,11 @@
 * - 代理(agent)设置
 * */
 
+import type { DisplayConfig, AgentConfig, GatewayAutoStartConfig, PlatformConfig, PlatformKey, MemoryConfig, CompressionConfig, ApprovalConfig, SkillsConfig, SessionResetConfig } from '@/api/config.ts'
 import { defineStore } from 'pinia'
-import type { DisplayConfig, AgentConfig, GatewayAutoStartConfig, PlatformConfig, PlatformKey, MemoryConfig, CompressionConfig } from '@/api/config.ts'
 import { getConfigApi, updateConfigApi, PlatformKeys } from '@/api/config.ts'
 
-type SettingKey = PlatformKey | 'display' | 'agent' | 'gatewayAutoStart' | 'memory' | 'compression'
+type SettingKey = PlatformKey | 'display' | 'agent' | 'gatewayAutoStart' | 'memory' | 'compression' | 'approvals' | 'skills' | 'session_reset'
 
 function parseProfileList(value: unknown): string[] {
   if (!Array.isArray(value)) return []
@@ -51,6 +51,9 @@ export const useSettingsStore = defineStore('SettingsStore', () => {
   const gatewayAutoStart = ref<GatewayAutoStartConfig>({})
   const memory = ref<MemoryConfig>({})
   const compression = ref<CompressionConfig>({})
+  const approvals = ref<ApprovalConfig>({})
+  const skills = ref<SkillsConfig>({})
+  const sessionReset = ref<SessionResetConfig>({})
   const platforms = ref<PlatformConfig>({})
   const telegram = ref<PlatformConfig>({})
   const discord = ref<PlatformConfig>({})
@@ -73,6 +76,9 @@ export const useSettingsStore = defineStore('SettingsStore', () => {
       gatewayAutoStart.value = data.gatewayAutoStart ?? {}
       memory.value = data.memory ?? {}
       compression.value = data.compression ?? {}
+      approvals.value = data.approvals ?? {}
+      skills.value = data.skills ?? {}
+      sessionReset.value = data.session_reset ?? {}
       platforms.value = data.platforms ?? {}
       telegram.value = data.telegram ?? {}
       discord.value = data.discord ?? {}
@@ -111,6 +117,15 @@ export const useSettingsStore = defineStore('SettingsStore', () => {
           break
         case 'compression':
           compression.value = { ...compression.value, ...values }
+          break
+        case 'approvals':
+          approvals.value = { ...approvals.value, ...values }
+          break
+        case 'skills':
+          skills.value = { ...skills.value, ...values }
+          break
+        case 'session_reset':
+          sessionReset.value = { ...sessionReset.value, ...values }
           break
         case PlatformKeys.Telegram:
           telegram.value = { ...telegram.value, ...values }
@@ -168,6 +183,15 @@ export const useSettingsStore = defineStore('SettingsStore', () => {
       case 'compression':
         compression.value = { ...compression.value, ...values }
         break
+      case 'approvals':
+        approvals.value = { ...approvals.value, ...values }
+        break
+      case 'skills':
+        skills.value = { ...skills.value, ...values }
+        break
+      case 'session_reset':
+        sessionReset.value = { ...sessionReset.value, ...values }
+        break
       case PlatformKeys.Telegram:
         telegram.value = { ...telegram.value, ...values }
         break
@@ -209,6 +233,9 @@ export const useSettingsStore = defineStore('SettingsStore', () => {
     gatewayAutoStart,
     memory,
     compression,
+    approvals,
+    skills,
+    sessionReset,
     platforms,
     telegram,
     discord,

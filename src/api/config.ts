@@ -19,7 +19,7 @@ export const PlatformKeys = {
 export type PlatformKey = typeof PlatformKeys[keyof typeof PlatformKeys]
 export type PlatformConfig = Record<string, unknown>
 
-// 显示设置
+// 显示-设置
 export interface DisplayConfig {
   // 紧凑模式
   compact?: boolean
@@ -37,7 +37,7 @@ export interface DisplayConfig {
   show_cost?: boolean
 }
 
-// Agent 设置
+// Agent-设置
 export interface AgentConfig {
   // 最大轮次
   max_turns?: number
@@ -49,7 +49,7 @@ export interface AgentConfig {
   tool_use_enforcement?: string
 }
 
-// Gateway 自动启动 设置
+// Gateway 自动启动-设置
 export interface GatewayAutoStartConfig {
   // 是否：自动启动 gateway
   enabled?: boolean
@@ -59,7 +59,7 @@ export interface GatewayAutoStartConfig {
   exclude?: string[]
 }
 
-// 记忆
+// 记忆-设置
 export interface MemoryConfig {
   // 启用记忆
   memory_enabled?: boolean
@@ -69,15 +69,35 @@ export interface MemoryConfig {
   memory_char_limit?: number
   // 用户画像字符上限
   user_char_limit?: number
+  // 写入审核
+  write_approval?: boolean
 }
 
-// 上下文压缩
+// 上下文压缩-设置
 export interface CompressionConfig {
   enabled?: boolean
   threshold?: number
   target_ratio?: number
   protect_last_n?: number
   protect_first_n?: number
+}
+
+// Skills-设置
+export interface SkillsConfig {
+  write_approval?: boolean
+}
+
+// 会话-设置
+export interface SessionResetConfig {
+  mode?: string
+  idle_minutes?: number
+  at_hour?: number
+}
+
+// 会话授权-设置
+export interface ApprovalConfig {
+  mode?: 'off' | 'manual'
+  timeout?: number
 }
 
 // 设置
@@ -87,6 +107,9 @@ export interface AppConfig {
   gatewayAutoStart?: GatewayAutoStartConfig
   memory?: MemoryConfig
   compression?: CompressionConfig
+  approvals?: ApprovalConfig
+  skills?: SkillsConfig
+  session_reset?: SessionResetConfig
   [PlatformKeys.Telegram]: PlatformConfig
   [PlatformKeys.Discord]: PlatformConfig
   [PlatformKeys.Slack]: PlatformConfig

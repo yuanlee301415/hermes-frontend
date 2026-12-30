@@ -23,3 +23,6 @@ export const TOOL_VISIBLE_KEY = 'hermes_tool_visible'
 
 // 草稿
 export const DRAFT_KEY = 'hermes_chat_input_drafts_v1'
+
+// 仅显示人类会话
+export const HUMAN_ONLY_KEY_PREFIX = 'hermes_human_only_v1_'

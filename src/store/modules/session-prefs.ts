@@ -3,18 +3,23 @@ import type { Session } from '@/models/Session.ts'
 import { defineStore } from 'pinia'
 import { useProfilesStore } from '@/store/modules/profiles.ts'
 import { DEFAULT_PROFILE_NAME } from '@/constants/hardcoded.ts'
-import { PIN_KEY_PREFIX } from '@/constants/storage-keys.ts'
+import { PIN_KEY_PREFIX, HUMAN_ONLY_KEY_PREFIX } from '@/constants/storage-keys.ts'
 import { loadJson, saveJson} from '@/utils/storage.ts'
-import { sameIds } from '../shared/index.ts'
+import { sameIds } from '@/store/shared'
 
 function pinKeys(profileName: string) {
   return `${PIN_KEY_PREFIX}${profileName}`
+}
+
+function humanOnlyKey(profileName: string): string {
+  return `${HUMAN_ONLY_KEY_PREFIX}${profileName}`
 }
 
 export const useSessionPrefsStore = defineStore('sessionPrefsStore', () => {
   const profileStore = useProfilesStore()
   const profileName = ref(profileStore.activeProfileName ?? DEFAULT_PROFILE_NAME)
   const pinnedIds = ref<string[]>(loadJson<string[]>(pinKeys(profileName.value), []))
+  const humanOnly = ref<boolean>(loadJson<boolean>(humanOnlyKey(profileName.value), true))
 
   /**
    * 是否已置顶
@@ -62,10 +67,22 @@ export const useSessionPrefsStore = defineStore('sessionPrefsStore', () => {
     return true
   }
 
+  function persistHumanOnly() {
+    saveJson(humanOnlyKey(profileName.value), humanOnly.value)
+  }
+
+  function setHumanOnly(value: boolean) {
+    if (humanOnly.value === value) return
+    humanOnly.value = value
+    persistHumanOnly()
+  }
+
   return {
     isPinned,
     togglePinned,
     removePinneds,
-    pruneMissingSessions
+    pruneMissingSessions,
+    humanOnly,
+    setHumanOnly
   }
 })
